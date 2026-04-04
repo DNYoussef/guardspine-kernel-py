@@ -180,6 +180,59 @@ class TestVerifyBundle:
         result = verify_bundle(bundle)
         assert result["valid"], f"Errors: {result['errors']}"
 
+    def test_verify_accepts_codeguard_confidence_metadata(self):
+        """CodeGuard's additive confidence metadata must not break verification."""
+        items = [
+            {
+                "item_id": "event-0000",
+                "content_type": "guardspine/codeguard/analysis_completed",
+                "content": {
+                    "event_type": "analysis_completed",
+                    "timestamp": "2026-03-19T00:00:00Z",
+                    "actor": "guardspine-codeguard",
+                    "data": {
+                        "files_changed": 3,
+                        "lines_added": 18,
+                        "confidence_calibration": {
+                            "enabled": True,
+                            "source": "black_box_calibrator_v1",
+                            "artifact_version": "1.0",
+                            "calibrated_verdict_p_correct": 0.7421,
+                            "review_p_correct_mean": 0.6883,
+                        },
+                    },
+                },
+            }
+        ]
+        bundle = seal_bundle(items)
+        bundle["version"] = "0.2.1"
+        bundle["summary"] = {
+            "risk_tier": "L3",
+            "risk_drivers": ["database"],
+            "findings": [],
+            "rationale": "Needs reviewer attention",
+            "requires_approval": True,
+        }
+        bundle["analysis_snapshot"] = {
+            "preliminary_tier": "L3",
+            "models_used": 2,
+            "confidence_calibration": {
+                "enabled": True,
+                "source": "black_box_calibrator_v1",
+                "calibrated_verdict_p_correct": 0.7421,
+            },
+            "multi_model_review": {
+                "confidence_calibration": {
+                    "enabled": True,
+                    "source": "black_box_calibrator_v1",
+                    "calibrated_verdict_p_correct": 0.7421,
+                }
+            },
+        }
+
+        result = verify_bundle(bundle)
+        assert result["valid"], f"Errors: {result['errors']}"
+
 
 class TestGoldenVectors:
     """Test against golden vectors for cross-language parity."""
