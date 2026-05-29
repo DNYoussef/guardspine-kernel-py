@@ -14,7 +14,11 @@ Rules:
 
 import json
 import math
+import re
 from typing import Any
+
+
+MAX_SAFE_INTEGER = 2**53 - 1
 
 
 def canonical_json(value: Any) -> str:
@@ -69,8 +73,19 @@ def _serialize_number(num: float | int) -> str:
     # Integer handling: avoid scientific notation for reasonable integers
     if isinstance(num, int) or (isinstance(num, float) and num.is_integer()):
         int_val = int(num)
+        if abs(int_val) > MAX_SAFE_INTEGER:
+            raise ValueError(
+                f"canonical_json: integer {int_val} exceeds JavaScript safe integer range"
+            )
         if abs(int_val) < 10**20:
             return str(int_val)
+
+    abs_num = abs(float(num))
+    if 1e-6 <= abs_num < 1e21:
+        result = format(float(num), ".15f").rstrip("0").rstrip(".")
+        if result == "-0":
+            return "0"
+        return result
 
     # Float handling: use json.dumps for ECMAScript-compatible output
     # json.dumps produces shortest round-trip representation
@@ -80,7 +95,7 @@ def _serialize_number(num: float | int) -> str:
     if result.endswith(".0"):
         result = result[:-2]
 
-    return result
+    return re.sub(r"e([+-])0+(\d+)", r"e\1\2", result)
 
 
 def _serialize_string(text: str) -> str:

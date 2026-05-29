@@ -87,6 +87,13 @@ class TestCanonicalJson:
         assert canonical_json(3.14) == "3.14"
         # Integer floats should not have decimal
         assert canonical_json(1.0) == "1"
+        assert canonical_json(1e-6) == "0.000001"
+        assert canonical_json(1e-7) == "1e-7"
+
+    def test_rejects_unsafe_integer_values(self):
+        """Integers outside JavaScript safe range are rejected for TS parity."""
+        with pytest.raises(ValueError):
+            canonical_json(9007199254740992)
 
     def test_string_escaping(self):
         """Strings escape control characters properly."""
