@@ -2,7 +2,7 @@
 
 **Python implementation of the GuardSpine kernel -- evidence-bundle verification and sealing.**
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-BSL%201.1-blue.svg)](LICENSE)
 
 Produces byte-identical hashes to the TypeScript reference (`@guardspine/kernel`) and the Lean 4 formal verification backend. All three implementations use RFC 8785 canonical JSON serialization and are validated against shared golden vectors from `guardspine-spec`.
 
@@ -216,4 +216,4 @@ Golden vectors are stored in `../guardspine-spec/fixtures/golden-vectors/`.
 
 ## License
 
-Apache-2.0
+Business Source License 1.1 (source-available) -- see [LICENSE](LICENSE). Free for non-commercial, evaluation, and small-organization use (annual revenue under USD 1,000,000); other production use requires a commercial license from GuardSpine, Inc. Each version converts to Apache-2.0 four years after its release.
